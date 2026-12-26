@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Futebol de Verdade</title>
+<meta name="claude:search" content="Jogo de futebol no navegador, com visão de transmissão de TV. A pessoa controla o time amarelo para tocar, correr, lançar, driblar e chutar, no toque ou no teclado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1d14;font:700 15px system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{display:block;width:100%;height:100%}[hidden]{display:none!important}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #fff5;background:#14352a;color:#fff;padding:12px}
+button:active{background:#f5c400;color:#000}
+#j{position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:#0006;border:2px solid #fff6}
+#k{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffc}
+#b{position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,66px);gap:8px}
+#b button{height:66px;border-radius:50%;font-size:13px;background:#0009;padding:0;touch-action:none}
+#v{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top,0px));padding:6px 10px}
+#m{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:linear-gradient(160deg,#0b2b1c,#08121f);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+section{max-width:380px;margin:auto;display:flex;flex-direction:column;gap:10px}h1{margin:0;color:#f5c400;text-align:center}
+#campo{position:relative;height:520px;border:2px solid #fff6;border-radius:12px;background:repeating-linear-gradient(#1c6b35 0 52px,#218040 52px 104px);touch-action:none}
+.card{position:absolute;width:66px;transform:translate(-50%,-50%);text-align:center;font-size:10px;line-height:1.25;border-radius:8px;border:2px solid #ffe27a;background:linear-gradient(110deg,#5b2a86 30%,#c79bff 48%,#5b2a86 66%) 0/300%;animation:br 3s linear infinite;padding:3px 0;overflow:hidden;white-space:nowrap}
+.card b{display:block;font-size:16px}.sel{border-color:#0ff}@keyframes br{to{background-position:300%}}
+.vaga{display:flex;gap:10px;align-items:center;background:#fff1;border-radius:10px;padding:8px}.vaga i{width:34px;height:34px;border-radius:50%;background:#fff}
+#cg{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top,0px));padding:6px 12px;font-size:20px}
+#cfg{position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top,0px));width:230px;display:grid;gap:8px;background:#06140ef2;border:1px solid #f5c400;border-radius:12px;padding:12px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff1;border-radius:10px;padding:8px 10px}.item button{padding:8px;min-width:100px}
+#m button{box-shadow:0 4px 12px #0006}
+.hub{max-width:640px}.topo{display:flex;justify-content:space-between;color:#4fd1ff}
+.cols{display:flex;gap:10px}.cols>div{display:flex;flex-direction:column;gap:8px}
+#m .cols button,#dif button{background:#fff;color:#111}
+#jogo{flex:1;text-align:center;border-radius:16px;padding:14px;background:linear-gradient(#0b1a3a,#33507a 55%,#3c8d3c 56%,#2c6b2f);justify-content:center}
+.vs{display:flex;justify-content:space-around;align-items:center;font-size:24px}.esc{display:grid;place-items:center;width:74px;height:84px;border-radius:12px 12px 40px 40px;border:3px solid #fff;font-size:18px;text-shadow:0 1px 3px #000}
+#times{display:grid;grid-template-columns:1fr 1fr;gap:8px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:3px;text-align:center;border-bottom:1px solid #fff2}
+#pen{position:fixed;inset:0;background:#06140ef5;text-align:center;padding:10px;overflow:auto}
+#gol{position:relative;width:min(360px,92vw);margin:8px auto;display:grid;grid-template-columns:1fr 1fr 1fr;border:5px solid #fff;border-bottom:0}#gol button{height:56px;background:#1f6b35;border:1px dashed #fff5;border-radius:0}
+.ic{position:absolute;font-size:30px;transition:.35s;transform:translate(-50%,-50%);pointer-events:none}
+#m{background:radial-gradient(ellipse at 50% -10%,#3b7bd455,transparent 60%),repeating-linear-gradient(100deg,#0000 0 60px,#ffffff06 60px 120px),linear-gradient(170deg,#06122b,#0a3a24 70%,#04140c)}
+h1{font:italic 900 32px/1 system-ui;text-transform:uppercase;background:linear-gradient(#fff3a0,#f5a800);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #0008);padding:6px}
+#m button,#cfg button,#cfg select{background:linear-gradient(135deg,#17508f,#0c2a52);border:1px solid #6fc3ff66;border-radius:14px;font-weight:800;padding:14px}
+#m button:active{transform:scale(.96);background:#f5a800}
+#t1{display:grid;grid-template-columns:1fr 1fr;max-width:460px}#t1 button{min-height:70px;font-size:16px}#t1 #off,#t1 #am{grid-column:1/3;min-height:84px;font-size:21px;background:linear-gradient(120deg,#0a9e57,#065a3a)}#t1 #am{background:linear-gradient(120deg,#8a2be2,#3b0d73)}#t1 p{grid-column:1/3;text-align:center;margin:0}
+#m input{background:#fff;color:#111}
+#cfg{z-index:30;left:50%;right:auto;top:50%;transform:translate(-50%,-50%);width:min(320px,90vw);max-height:90%;overflow:auto;touch-action:pan-y;box-shadow:0 0 0 100vmax #000a}
+#cfg label{display:grid;gap:4px}
+#b{display:block;width:206px;height:205px;right:12px}
+#b button{position:absolute;width:84px;height:84px;padding:0;border-radius:50%;font:600 13px/1.5 system-ui;color:#fff;border:5px solid #123d1c;background:radial-gradient(circle,#5f8265 0 55%,#8fb89566 57%,#3d6a45 60%,#245a2c);box-shadow:0 0 0 5px #ffffff14}
+#b button:active{background:#6fae78;color:#fff;transform:scale(.95)}
+#b [data-a=lancar]{left:25px;top:24px}#b [data-a=chutar]{left:121px;top:0}#b [data-a=tocar]{left:0;top:120px}#b [data-a=correr]{left:106px;top:105px;width:98px;height:98px}
+#b button:not([data-a=correr])::before{content:"▲";position:absolute;left:0;right:0;top:1px;font-size:8px}#b button:not([data-a=correr])::after{content:"▼";position:absolute;left:0;right:0;bottom:1px;font-size:8px}
+#b i{position:absolute;top:50%;transform:translateY(-50%);font:8px system-ui}
+</style></head><body>
+<canvas id="c"></canvas><button id="v">Menu</button><button id="cg" aria-label="Configurações">⚙</button>
+<div id="cfg" hidden><b>Configurações</b><button id="auto"></button><label>Câmera <select id="cam"><option value="tv">TV normal</option><option value="perto">Mais perto</option><option value="longe">Mais longe</option><option value="pessoa">Primeira pessoa</option></select></label><label>Gráficos <select id="gfx"><option value="liso">Liso (roda mais leve)</option><option value="medio">Médio</option><option value="alto">Alto</option></select></label><button id="fechar">Fechar</button></div><div id="j"><div id="k"></div></div>
+<div id="b"><button data-a="lancar">Lançam.</button><button data-a="chutar" class="setas">Chute<br>(Afastar)</button><button data-a="tocar">Passe</button><button data-a="correr">Acelerar</button></div>
+<div id="pen" hidden><h1 id="pp"></h1><p id="pq" role="status"></p><div id="gol"></div></div>
+<div id="m"><section>
+<h1>Futebol de Verdade</h1><p id="av" role="status"></p>
+<section id="t0"><input id="n" maxlength="14" placeholder="Seu nome"><button id="ok">Entrar</button></section>
+<section id="t1" hidden><p id="stat"></p><button id="mt">👕 Meu Time</button><button id="lj">🛒 Loja</button><button id="off">⚽ Jogar offline</button><button id="am">👥 Jogar com amigos</button><button id="treino">🥅 Treino de pênaltis</button><button id="opc">⚙ Configurações</button><button id="salvar">💾 Salvar</button><button id="exit">🚪 Sair</button></section>
+<section id="t2" hidden><button id="form">⋮ Formação</button><div id="campo"></div><select id="troca" aria-label="Trocar jogador"></select><small>Arraste para mudar a posição. Toque num jogador para trocar.</small><button id="conf">Confirmar</button></section>
+<section id="t3" hidden><b>Criar sala</b><button id="c1">1v1</button><button id="c2">2v2</button><b>Entrar em sala</b><input id="cod" inputmode="numeric" maxlength="3" placeholder="Código da sala"><button id="ent">Entrar em sala</button><div id="abertas"></div><button class="volta">Voltar</button></section>
+<section id="t5" hidden><h1 id="din"></h1><small>Ganhe R$ 100 a cada vitória no 1v1 contra outra pessoa.</small><div id="loja"></div><button class="volta">Voltar</button></section>
+<section id="t6" hidden><h1>Escolha seu time</h1><div id="times"></div><button id="cft">Confirmar</button><button class="volta">Voltar</button></section>
+<section id="t7" class="hub" hidden><div class="topo"><span id="din2"></span><span id="rod"></span></div><div class="cols"><div><button id="plano">Plano de jogo</button><button id="info">Info. da competição</button><button id="conf2">⚙ Configurações</button></div><div id="jogo"></div></div><div id="dif" hidden></div><div class="cols"><button class="volta">‹ Voltar</button><button id="partida" style="flex:1">À partida ›</button></div></section>
+<section id="t8" hidden><h1>Brasileirão</h1><div id="inf"></div><button id="vh">Voltar</button><button id="novo">Recomeçar campeonato</button></section>
+<section id="t4" hidden><h1 id="num"></h1><div id="vagas"></div><button id="go">Começar</button><button class="volta">Sair da sala</button></section>
+</section></div>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),R=Math.random,L=2600,A=1600,CX=L/2,CY=A/2,GOL=190;
+const ALT=[193,188,200,183,193,187,186,181,183,191,185,186,174,181,170,187,175,178,195,176,176,180,175,188,174,173,185,176,172,183,182,184,177,171,178,189,178,183,174,170,186,192,183,179,172,196,192,184,173,185,173,165,182,183,185,193,191,188,187,195,189,193,188,192,185,189,176,181,184,187,184,176,186,167,186,172],HAB='MMMPPPPAAPPFDCCFDAFDCCCFDFFCCCFDDCCCDDFAAACFDMPACFFDDADMMMMMMMMMMMDACFPAADCC',NH={F:'Chute forte',C:'Blitz Curler',A:'Arrancada',D:'Driblador',P:'Paredão',M:'Muralha'},ficha=i=>`${(ALT[i]/100).toFixed(2)}m · ${NH[HAB[i]]}`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+var GFX;let W,H,K,D;function size(){D=Math.min(devicePixelRatio||1,GFX=='liso'?1:GFX=='alto'?2.5:1.5);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;K=Math.max(.45,Math.min(W/760,H/500))}addEventListener('resize',size);size();
+// nome, nota, drible (0 = não dribla)
+const J=[['Alisson',89,0],['Ederson',88,0],['Courtois',90,0],['Marquinhos',87,0],['Van Dijk',90,0],['Rúben Dias',88,0],['Militão',86,0],['Hakimi',87,2],['A. Davies',84,2],['Rodri',91,1],['Casemiro',85,0],['Bellingham',90,2],['Pedri',89,3],['De Bruyne',89,2],['Messi',92,3],['C. Ronaldo',88,3],['Neymar',89,3],['Mbappé',91,3],['Haaland',91,1],['Vini Jr',90,3],['Raphinha',88,2],['Yamal',90,3],['Salah',89,2],['Kane',90,1],['Rodrygo',86,3],['Endrick',80,2],['Lewandowski',88,1],['Griezmann',87,2],['Modrić',86,3],['Kroos',88,1],['Valverde',89,1],['Musiala',89,3],['Wirtz',89,3],['Foden',88,2],['Saka',88,2],['Palmer',87,2],['Dembélé',90,3],['Kvaratskhelia',88,3],['Lautaro',89,1],['Julián Álvarez',87,2],['Osimhen',87,1],['Isak',88,2],['Son',85,2],['Bruno Fernandes',87,1],['Vitinha',89,2],['Donnarumma',89,0],['Saliba',88,0],['Theo',84,2],['Arrascaeta',83,3],['Pedro',82,1],['Pelé',98,3],['Maradona',97,3],['Ronaldinho',94,3],['Ronaldo Fenômeno',96,3],['Zidane',96,3],['Neuer',88,0],['Maignan',88,0],['Oblak',89,0],['Ter Stegen',87,0],['Dibu Martínez',88,0],['Weverton',83,0],['Rossi',83,0],['Fábio',82,0],['Buffon',94,0],['Casillas',93,0],['Yashin',96,0],['Estêvão',84,3],['Nico Williams',86,3],['Olise',88,3],['Gyökeres',88,1],['Cubarsí',85,0],['Cafu',92,2],['Kaká',93,2],['Romário',95,3],['Rivaldo',94,3],['Zico',94,3]];
+const F=[[[50,3],[12,28],[36,20],[64,20],[88,28],[28,52],[50,42],[72,52],[18,80],[50,90],[82,80]],[[50,3],[12,28],[36,20],[64,20],[88,28],[12,58],[36,48],[64,48],[88,58],[36,85],[64,85]],[[50,3],[25,22],[50,18],[75,22],[8,52],[30,50],[50,40],[70,50],[92,52],[36,85],[64,85]]];
+const padrao=()=>({f:0,j:[0,7,3,4,8,11,9,12,19,17,16],p:F[0].map(a=>[...a])});
+let time_=padrao();try{const t=JSON.parse(localStorage.meutime);if(t.j.length==11)time_=t}catch(e){}
+const preco=n=>4*(J[n][1]>=90?(J[n][1]-87)*500:(J[n][1]-80)*50);
+const ler=(k,v)=>{try{return JSON.parse(localStorage[k])}catch(e){return v}},grava=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+let dinheiro=+ler('dinheiro',0)||0,pago=false,cfg=Object.assign({auto:true,cam:'tv'},ler('cfg',{}));
+GFX=cfg.gfx||'medio';size();
+const meus=new Set([...padrao().j,...time_.j,1,2,5,6,10,...ler('comprados',[])]);
+const rival=()=>({j:[2,6,5,4,8,10,13,20,22,18,14],p:F[0]});
+let P=[],ball,C=[],camX=CX,score=[0,0],tempo=240,msg='',msgT=0,cheer=0,au,ruido,menu=true,modo='off',keys={},eu={j:[0,0],r:0,a:[0,'']};
+function som(){if(au){au.resume();return}try{au=new AudioContext();const b=au.createBuffer(1,au.sampleRate*3,au.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=v*.9+(R()-.5)*.3;d[i]=v}const n=au.createBufferSource(),f=au.createBiquadFilter();n.buffer=b;n.loop=true;f.type='lowpass';f.frequency.value=1100;ruido=au.createGain();ruido.gain.value=.2;n.connect(f).connect(ruido).connect(au.destination);n.start()}catch(e){au=null}}
+function bip(f,t,v){if(!au)return;const o=au.createOscillator(),a=au.createGain();o.frequency.value=f;a.gain.setValueAtTime(v,au.currentTime);a.gain.exponentialRampToValueAtTime(.001,au.currentTime+t);o.connect(a).connect(au.destination);o.start();o.stop(au.currentTime+t)}
+let times=[time_,rival()],humanos=1,kit=['#f5c400','#c8202f'],sig=['AMA','VER'],nivel=1,pen=null,fim=false;
+const NV=[{n:'Noob',v:.82,t:.5,e:2.5,gk:-.18,g:100},{n:'Normal',v:1,t:1,e:1,gk:0,g:300},{n:'Hiper mega normal',v:1.1,t:1.5,e:.6,gk:.05,g:600},{n:'Profissional',v:1.2,t:2.1,e:.25,gk:.1,g:1000}];
+const nv=s=>s&&modo!='on'?NV[nivel]:NV[1];
+function kickoff(t){const ant=P;P=[];for(let s=0;s<2;s++)times[s].p.forEach((q,i)=>{let x=40+q[1]/100*L*.45,y=q[0]/100*A;if(s){x=L-x;y=A-y}const k=J[times[s].j[i]]||J[0];P.push({s,i,x,y,hx:x,hy:y,dx:s?-1:1,dy:0,v:0,an:0,stun:0,drib:0,cd:0,go:null,kick:0,hold:0,nome:k[0],nota:k[1],sk:k[2],id:times[s].j[i],alt:ALT[times[s].j[i]]||180,hab:HAB[times[s].j[i]],vel:(1+(180-(ALT[times[s].j[i]]||180))*.006)*(HAB[times[s].j[i]]=='A'?1.1:1)})});
+ P.forEach((p,i)=>{if(ant[i]){p.am=ant[i].am;p.fora=ant[i].fora}});const o=P[t*11+9];o.x=CX;o.y=CY;ball={x:CX,y:CY,z:0,vx:0,vy:0,vz:0,o,last:o};
+ C=Array.from({length:humanos},(_,n)=>{const s=n%2;return{s,p:P[s*11+(n>1?10:9)],joy:[0,0],r:0}})}
+const ctl=p=>C.find(k=>k.p==p),say=t=>{msg=t;msgT=1.6};
+function kick(p,tx,ty,sp,up){const d=Math.hypot(tx-p.x,ty-p.y)||1;p.dx=(tx-p.x)/d;p.dy=(ty-p.y)/d;ball.o=null;ball.vx=p.dx*sp;ball.vy=p.dy*sp;ball.vz=up||0;p.cd=.35;p.drib=0;p.kick=.3;ball.last=p;ball.spin=0;ball.golaco=0;ball.para=null;ball.bp=null;if(up<0)return;tufo(p.x+p.dx*15,p.y+p.dy*15,sp>800?14:5,'#8fd46a');if(sp>900)treme=.25;bip(110,.12,.5)}
+function mate(p){const k=ctl(p),u=k&&(k.joy[0]||k.joy[1]),ax=u?k.joy[0]:p.dx,ay=u?k.joy[1]:p.dy;let best,bs=-1e9;for(const q of P)if(q.s==p.s&&q!=p&&q.i&&!q.fora){const d=dist(p,q)||1,v=((q.x-p.x)*ax+(q.y-p.y)*ay)/d*400-d*.4;if(v>bs){bs=v;best=q}}return best}
+function pass(p,fundo){const mao=ball.bp&&ball.bp.tipo=='Lateral';if(mao)ball.z=60;const q=mate(p),k=ctl(p);let x=q.x,y=q.y;if(fundo){x=clamp(x+(p.s?-200:200),40,L-40);q.go={x,y,t:2}}const d=Math.hypot(x-p.x,y-p.y);kick(p,x,y,Math.min(1150,d*(fundo?1.15:1.35)+120),fundo&&d>300?170:0);ball.para=q;ball.pt=2.6;if(k&&!ctl(q))k.p=q}
+function shoot(p,curva){const k=ctl(p);if(k){let[x,y]=k.joy;if(k.fp){const t=x,d=p.s?-1:1;x=-y*d;y=t*d}if(Math.hypot(x,y)<.2){x=p.dx;y=p.dy}const h=Math.hypot(x,y)||1,e=(R()-.5)*(100-p.nota)*.006;const longe=Math.abs((p.s?0:L)-p.x)>450,w=curva?(p.lado||(p.y<CY?1:-1))*(p.s?-1:1)*(p.hab=='C'?1.3:1):0,ang=Math.atan2(y/h,x/h)+e*(p.hab=='C'&&longe?.3:1)-w*.33,v=(1150+p.nota*2)*(p.hab=='F'?1.16:1)*(.8+.35*(p.forca??.6));
+ kick(p,p.x+Math.cos(ang)*1000,p.y+Math.sin(ang)*1000,v,curva?110+R()*30:60+R()*100);ball.spin=w;ball.golaco=(p.hab=='C'&&longe)?1:curva?.5:0;if(curva)say('Chute com curva!');else if(p.hab=='F')say('Bomba de '+p.nome+'!');return}kick(p,p.s?0:L,CY+(k&&k.joy[1]?k.joy[1]*105:(R()-.5)*200*Math.min(1.4,nv(p.s).e))+(R()-.5)*(100-p.nota)*3*nv(p.s).e,900+p.nota*2,60+R()*110)}
+const DR=['Pedalada','Elástico','Roleta','Chapéu','Corte seco','Drible da vaca'];
+function act(k,a){const p=k.p,own=ball.o==p;const[nome_,f,gx,gy]=a.split(':');a=nome_;p.lado=a=='curva'&&gx?+gx:0;
+ if(gy!==undefined){const antes=k.joy;k.joy=[+gx||0,+gy||0];act(k,a);k.joy=antes;return}p.forca=f===undefined?.6:clamp(+f||0,0,1);
+ if(ball.bp&&own){if(a=='drible')return;if(ball.bp.tipo=='Lateral'&&(a=='chutar'||a=='curva'))a='lancar'}
+ if(a=='tocar'){if(own)pass(p);else{const q=P.filter(q=>q.s==k.s&&q.i&&!q.fora&&!ctl(q)).sort((a,b)=>dist(a,ball)-dist(b,ball))[0];if(q)k.p=q}}
+ else if(a=='lancar'){if(own)pass(p,true)}
+ else if(a=='curva'){if(own)shoot(p,true);else act(k,'chutar')}
+ else if(a=='cava'){if(own){shoot(p);ball.vx*=.55;ball.vy*=.55;ball.vz=340;say('Cavadinha!')}else act(k,'chutar')}
+ else if(a[0]=='p'){if(pen&&C[pen.vez]==k)cobra(+a[1])}
+ else if(a=='chutar'){if(own)shoot(p);else if(p.cd<=0){p.cd=.9;p.slide=.4;p.kick=.4;p.feito=0;if(dist(p,ball)<170){const h=dist(p,ball)||1;p.dx=(ball.x-p.x)/h;p.dy=(ball.y-p.y)/h}bip(150,.3,.2)}}
+ else if(a=='drible'&&own&&p.drib<=0){if(!p.sk){say(p.nome+' não sabe driblar');return}let n;do n=R()*p.sk*2|0;while(n==p.ult);p.ult=p.tipo=n;p.drib=.7;p.side=Math.sign(k.joy[1])||(R()<.5?-1:1);say(DR[n]+'!')}}
+function drible(p,dt){p.drib-=dt;const e=1-p.drib/.7,d=p.s?-1:1,s=p.side,n=p.tipo,q=e>.55;let vx=280,vy=0,bx=16,by=0,z=0;
+ if(n==0){vx=q?320:70;vy=q?s*200:0;by=Math.sin(e*30)*5}
+ if(n==1){vy=e<.4?s*180:-s*230;by=(e<.4?s:-s)*15}
+ if(n==2){const a=e*6.28*s;bx=Math.cos(a)*18;by=Math.sin(a)*18;vy=Math.sin(a)*120;vx=170}
+ if(n==3){z=Math.sin(e*3.14)*70;bx=16+Math.sin(e*3.14)*25}
+ if(n==4){vx=e<.35?30:250;vy=e<.35?0:s*260;by=vy?s*10:0}
+ if(n==5){bx=16+Math.sin(e*3.14)*65;by=s*bx*.4;vy=-s*Math.cos(e*3.14)*170}
+ p.x+=d*vx*dt;p.y+=vy*dt;p.dx=d;p.dy=0;p.v=220;p.an+=dt*(n?18:35);Object.assign(ball,{x:p.x+d*bx,y:p.y+by,z});
+ if(p.drib<=0)for(const o of P)if(o.s!=p.s&&o.i&&dist(p,o)<(p.hab=='D'?110:80))o.stun=p.hab=='D'?1:.7}
+function move(p,tx,ty,sp,dt){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),v=d<3?0:Math.min(sp*1.1*(p.vel||1)*nv(p.s).v,d*6);if(v){p.x+=dx/d*v*dt;p.y+=dy/d*v*dt;p.dx=dx/d;p.dy=dy/d}p.v=v;p.an+=v*dt*.11}
+const ref={s:2,i:1,x:CX,y:CY-200,dx:1,dy:0,v:0,an:0,stun:0,slide:0,kick:0,alt:180};
+let fx=[],treme=0,cartao=null,carga=0;
+function tufo(x,y,n,cor){for(let i=0;i<n;i++)fx.push([x,y,4,(R()-.5)*180,(R()-.5)*180,60+R()*180,.4+R()*.5,cor])}
+function parada(tipo,p,x,y){Object.assign(ball,{x,y,z:0,vx:0,vy:0,vz:0,spin:0,o:p,last:p,para:null,bp:{tipo,t:0}});p.x=x;p.y=y;p.drib=p.slide=p.stun=0;p.v=0;p.dx=p.s?-1:1;p.dy=0;if(tipo=='Lateral'){p.dx=0;p.dy=y<CY?1:-1}
+ if(!ctl(p)){const k=C.find(k=>k.s==p.s);if(k)k.p=p}say(tipo+'!');msgT=2}
+function falta(q,v){bip(2300,.5,.2);q.slide=0;v.stun=.5;const area=Math.abs(v.x-(q.s?L:0))<270&&Math.abs(v.y-CY)<320;
+ let txt='Falta de '+q.nome;if(q.i&&(q.am||R()<.45)){q.am=(q.am||0)+1;const verm=q.am>1;cartao={v:verm?1:0,t:2.5};txt=(verm?'Vermelho: ':'Amarelo: ')+q.nome;if(verm){q.fora=true;q.x=CX;q.y=-60;const k=ctl(q);if(k)k.p=P.filter(o=>o.s==k.s&&o.i&&!o.fora&&!ctl(o))[0]||k.p}}
+ ref.x=v.x-60;ref.y=v.y;const x=area?(q.s?L-200:200):v.x,y=area?CY:v.y;let b=v.fora?P.find(o=>o.s==v.s&&o.i&&!o.fora):v;
+ if(area)for(const o of P)if(o!=b&&o.i&&!o.fora&&Math.abs(o.x-x)<260)o.x=x+(q.s?-280:280);
+ parada(area?'Pênalti':'Falta',b,x,y);say(txt+(area?' · Pênalti!':''));msgT=2.5}
+function carrinho(p){const o=ball.o;if(!o||o.s==p.s||ball.bp||p.feito)return;if(dist(p,ball)<30&&p.dx*o.dx+p.dy*o.dy<.5){p.feito=1;ba
